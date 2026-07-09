@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TipoVeiculo {
+  PASSEIO
+  UTILITARIO
+  MOTO
+}
+
+model Usuario {
+  id             Int             @id @default(autoincrement())
+  nome           String
+  email          String          @unique
+  senha          String
+  criadoEm       DateTime        @default(now())
+  movimentacoes  Movimentacao[]
+
+  @@map("usuarios")
+}
+
+model Veiculo {
+  id                   Int         @id @default(autoincrement())
+  modelo               String
+  marca                String
+  cor                  String
+  tipo                 TipoVeiculo
+  capacidade           Int
+  valorLocacao         Float
+  quantidadeDisponivel Int         @default(0)
+  estoqueMinimo        Int         @default(1)
+  criadoEm             DateTime    @default(now())
+  atualizadoEm         DateTime    @updatedAt
+  locacoes             Locacao[]
+  movimentacoes        Movimentacao[]
+
+  @@map("veiculos")
+}
+
+model Cliente {
+  id       Int       @id @default(autoincrement())
+  nome     String
+  cpf      String    @unique
+  telefone String
+  email    String    @unique
+  cnh      String    @unique
+  criadoEm DateTime  @default(now())
+  locacoes Locacao[]
+
+  @@map("clientes")
+}
+
+model Locacao {
+  id             Int       @id @default(autoincrement())
+  clienteId      Int
+  veiculoId      Int
+  dataRetirada   DateTime
+  dataDevolucao  DateTime?
+  valorTotal     Float
+  status         String    @default("ABERTA")
+  criadoEm       DateTime  @default(now())
+  cliente        Cliente   @relation(fields: [clienteId], references: [id])
+  veiculo        Veiculo   @relation(fields: [veiculoId], references: [id])
+
+  @@map("locacoes")
+}
+
+enum TipoMovimentacao {
+  ENTRADA
+  SAIDA
+}
+
+model Movimentacao {
+  id                 Int              @id @default(autoincrement())
+  veiculoId          Int
+  usuarioId          Int
+  tipo               TipoMovimentacao
+  dataMovimentacao   DateTime
+  quantidadeAnterior Int
+  quantidadeNova     Int
+  criadoEm           DateTime         @default(now())
+  veiculo            Veiculo          @relation(fields: [veiculoId], references: [id])
+  usuario            Usuario          @relation(fields: [usuarioId], references: [id])
+
+  @@map("movimentacoes")
+}
